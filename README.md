@@ -6,4 +6,4 @@ A single static page (`index.html` + `stylesheet.css`) served by GitHub Pages; n
 Originally based on [Jon Barron's template](https://github.com/jonbarron/jonbarron.github.io).
 
 - Teaser media live in `images/` (WebP for stills, H.264 MP4 ≤720px wide for videos).
-- The CV linked from the page is `data/Minseong_CV.pdf`.
+- The CV button is a clickable placeholder; no CV file is hosted.

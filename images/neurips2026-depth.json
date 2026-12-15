@@ -1,0 +1,42 @@
+{
+ "version": 4,
+ "type": "points",
+ "width": 1000,
+ "height": 1000,
+ "f": 925.5665701376864,
+ "size": 1000,
+ "cx": 500.0,
+ "cy": 500.0,
+ "pivot": [
+  -0.262492904417085,
+  0.24291716239276,
+  1.747150218486786
+ ],
+ "frontOnly": true,
+ "layers": [
+  {
+   "name": "bg",
+   "depth": "images/neurips2026-depth-bg.bin",
+   "color": "images/neurips2026-bg.jpg",
+   "logZ": [
+    0.7118991533905654,
+    2.9965519346258502
+   ],
+   "levels": 65534,
+   "stepMax": 0.05,
+   "count": 975094
+  },
+  {
+   "name": "person",
+   "depth": "images/neurips2026-depth-person.bin",
+   "color": "images/neurips2026.jpg",
+   "logZ": [
+    0.38202076124345363,
+    2.889236028835856
+   ],
+   "levels": 65534,
+   "stepMax": 0.05,
+   "count": 189404
+  }
+ ]
+}

@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060a18">
   <title>Minseong Kweon</title>
   <meta name="author" content="Minseong Kweon">
   <meta name="description" content="Minseong Kweon — M.S. student in Robotics at the University of Minnesota, working on 3D vision and robotics in low-light and scattering environments.">
@@ -25,12 +26,15 @@
   <link rel="stylesheet" href="stylesheet.css">
 
   <script>
-    // Apply saved theme before paint to avoid a flash.
+    // Navy neon is the default; apply a saved bright-theme choice before paint (no flash).
     try {
-      var t = localStorage.getItem('theme');
-      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      if (localStorage.getItem('theme-pref') === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        document.querySelector('meta[name="theme-color"]').content = '#f4f7ff';
+      }
     } catch (e) {}
   </script>
+
 
   <script type="application/ld+json">
   {
@@ -57,7 +61,7 @@
         <a href="#news">News</a>
         <a href="#publications">Publications</a>
         <a href="#service">Service</a>
-        <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+        <button class="theme-toggle" type="button" aria-label="Switch between navy and bright theme">
           <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
           <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
@@ -74,12 +78,12 @@
         <p class="role">M.S. Student in Robotics · University of Minnesota, Twin Cities</p>
 
         <p>
-          I'm an M.S. student in Robotics at the University of Minnesota.
-          I'm currently a research intern at the UPenn GRASP Lab,
+          I'm an M.S. student in Robotics at the University of Minnesota, Twin Cities.
+          I'm a research intern at the UPenn GRASP Lab,
           advised by <a href="https://lingjie0206.github.io">Prof. Lingjie Liu</a>.
         </p>
         <p>
-          Recently, I worked closely with <a href="https://phai-lab.github.io">Prof. Zhiwen Fan</a> at Texas A&amp;M and
+          Recently, I worked closely with <a href="https://phai-lab.github.io">Prof. Zhiwen Fan</a> at TAMU and
           <a href="https://irvlab.cs.umn.edu">Prof. Junaed Sattar</a> at UMN.
           Prior to that, I received my B.S. from Pusan National University
           under the supervision of <a href="https://pnu-viplab.github.io/team/">Prof. Jinsun Park</a>.
@@ -100,23 +104,39 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>GitHub</a></li>
         </ul>
       </div>
-      <div class="profile-photo">
-        <img src="images/minseong_profile.jpg" alt="Photo of Minseong Kweon" width="600" height="600">
+      <div class="profile-side">
+        <figure class="profile-photo">
+          <div class="photo-stage">
+            <div class="photo-card" data-depth-meta="images/neurips2026-depth.json">
+              <img class="photo-base" src="images/neurips2026.jpg" alt="Minseong Kweon at NeurIPS 2026 in Atlanta, GA" width="1000" height="1000" draggable="false">
+              <span class="photo-glare" aria-hidden="true"></span>
+            </div>
+          </div>
+          <figcaption>NeurIPS 2026 <span class="sep">|</span> Atlanta, GA</figcaption>
+        </figure>
       </div>
     </section>
 
     <!-- ============ News ============ -->
     <section id="news">
       <h2>News</h2>
-      <ul class="news">
+      <ul class="news" tabindex="0" aria-label="News (scrollable)">
+        <li><time datetime="2026-11">Nov 2026</time>
+          <span><a href="https://janghyun41.github.io/3D-GIFs/">3D-GIFs</a> has been accepted to <strong>AAAI 2027</strong>! 🎉</span></li>
         <li><time datetime="2026-09">Sep 2026</time>
           <span><a href="https://darkvggt.github.io/">DarkVGGT</a> has been accepted to <strong>NeurIPS 2026</strong>! 🎉</span></li>
         <li><time datetime="2026-05">May 2026</time>
           <span>Joined the GRASP Lab at UPenn as a research intern with Prof. Lingjie Liu.</span></li>
         <li><time datetime="2025-11">Nov 2025</time>
+          <span><a href="https://ieeexplore.ieee.org/document/11260640">CAR-Stereo</a> has been accepted to <strong>IEEE RA-L</strong>! 🎉</span></li>
+        <li><time datetime="2025-11">Nov 2025</time>
           <span><a href="https://oceansplat.github.io">OceanSplat</a> has been accepted to <strong>AAAI 2026</strong>! 🎉</span></li>
         <li><time datetime="2025-05">May 2025</time>
           <span><a href="https://arxiv.org/abs/2511.22997">MrGS</a> won the <strong>Best Poster Award</strong> at the Thermal Infrared in Robotics Workshop, ICRA 2025! 🏆</span></li>
+        <li><time datetime="2025-03">Mar 2025</time>
+          <span><a href="https://mnseong.github.io/NoiseGS">NoiseGS</a> has been accepted to <strong>Eurographics 2025</strong>! 🎉</span></li>
+        <li><time datetime="2024-09">Sep 2024</time>
+          <span><a href="https://openaccess.thecvf.com/content/ACCV2024/html/Kweon_ULTRON_Unifying_Local_Transformer_and_Convolution_for_Large-scale_Image_Retrieval_ACCV_2024_paper.html">ULTRON</a> has been accepted to <strong>ACCV 2024</strong>! 🎉</span></li>
       </ul>
     </section>
 
@@ -124,12 +144,12 @@
     <section id="under-review">
       <h2>Under Review</h2>
       <article class="pub">
-        <div class="pub-media" aria-hidden="true">
-          <video autoplay muted loop playsinline preload="metadata"><source src="images/touchjepa-teaser.mp4" type="video/mp4"></video>
-        </div>
+        <a class="pub-media" href="https://touch-jepa.github.io/" tabindex="-1" aria-hidden="true">
+          <video width="1920" height="1080" autoplay muted loop playsinline preload="metadata"><source src="images/touchjepa-teaser.mp4" type="video/mp4"></video>
+        </a>
         <div class="pub-body">
           <span class="venue venue-muted">Preprint</span>
-          <h3>Touch-JEPA: Tactile Representation Learning from Hand-Object Video with Limited Tactile Supervision</h3>
+          <h3><a href="https://touch-jepa.github.io/">Touch-JEPA: Tactile Representation Learning from Hand-Object Video with Limited Tactile Supervision</a></h3>
           <p class="authors"><b>Minseong Kweon</b>, Qiao Feng, Yiming Huang, Lingjie Liu</p>
           <div class="pub-links"><a href="https://arxiv.org/abs/2610.28519">Paper</a><a href="https://touch-jepa.github.io/">Project Page</a></div>
         </div>
@@ -137,7 +157,7 @@
 
       <article class="pub">
         <a class="pub-media" href="https://mnseong.github.io/swimm3r.github.io/" tabindex="-1" aria-hidden="true">
-          <video autoplay muted loop playsinline preload="metadata"><source src="images/swimm3r-teaser.mp4" type="video/mp4"></video>
+          <video width="720" height="442" autoplay muted loop playsinline preload="metadata"><source src="images/swimm3r-teaser.mp4" type="video/mp4"></video>
         </a>
         <div class="pub-body">
           <span class="venue venue-muted">Preprint</span>
@@ -149,7 +169,7 @@
 
       <article class="pub">
         <a class="pub-media" href="https://arxiv.org/abs/2504.02356" tabindex="-1" aria-hidden="true">
-          <img src="images/alldayrgbt.webp" alt="" loading="lazy">
+          <img src="images/alldayrgbt.webp" width="800" height="477" alt="" loading="lazy">
         </a>
         <div class="pub-body">
           <span class="venue venue-muted">Preprint</span>
@@ -170,8 +190,21 @@
       </ul>
 
       <article class="pub">
+        <a class="pub-media" href="https://janghyun41.github.io/3D-GIFs/" tabindex="-1" aria-hidden="true">
+          <video width="640" height="400" autoplay muted loop playsinline preload="metadata"><source src="images/3dgifs-teaser.mp4" type="video/mp4"></video>
+        </a>
+        <div class="pub-body">
+          <span class="venue venue-conf">AAAI 2027</span>
+          <h3><a href="https://janghyun41.github.io/3D-GIFs/">3D-GIFs: 3D Gaussian Infrared Fields for Multisensory Scene Reconstruction</a></h3>
+          <p class="authors">Janghyun Kim, <b>Minseong Kweon</b>, Ukcheol Shin, Jinsun Park</p>
+          <p class="venue-full">The 41st AAAI Conference on Artificial Intelligence (AAAI), 2027</p>
+          <div class="pub-links"><a href="https://arxiv.org/abs/2612.18033">Paper</a><a href="https://janghyun41.github.io/3D-GIFs/">Project Page</a></div>
+        </div>
+      </article>
+
+      <article class="pub">
         <a class="pub-media" href="https://darkvggt.github.io/" tabindex="-1" aria-hidden="true">
-          <video autoplay muted loop playsinline preload="metadata"><source src="images/darkvggt-teaser.mp4" type="video/mp4"></video>
+          <video width="640" height="360" autoplay muted loop playsinline preload="metadata"><source src="images/darkvggt-teaser.mp4" type="video/mp4"></video>
         </a>
         <div class="pub-body">
           <span class="venue venue-conf">NeurIPS 2026</span>
@@ -184,7 +217,7 @@
 
       <article class="pub">
         <a class="pub-media" href="https://oceansplat.github.io" tabindex="-1" aria-hidden="true">
-          <video autoplay muted loop playsinline preload="metadata"><source src="images/oceansplat-teaser.mp4" type="video/mp4"></video>
+          <video width="720" height="400" autoplay muted loop playsinline preload="metadata"><source src="images/oceansplat-teaser.mp4" type="video/mp4"></video>
         </a>
         <div class="pub-body">
           <span class="venue venue-conf">AAAI 2026</span>
@@ -197,10 +230,10 @@
 
       <article class="pub">
         <a class="pub-media" href="https://ieeexplore.ieee.org/document/11260640" tabindex="-1" aria-hidden="true">
-          <img src="images/carstereo.webp" alt="" loading="lazy">
+          <img src="images/carstereo.webp" width="800" height="387" alt="" loading="lazy">
         </a>
         <div class="pub-body">
-          <span class="venue venue-journal">RA-L 2025</span>
+          <span class="venue venue-journal">IEEE RA-L</span>
           <h3><a href="https://ieeexplore.ieee.org/document/11260640">CAR-Stereo: Confidence-aware Adaptive Disparity Refinement for Real-time Stereo Matching</a></h3>
           <p class="authors">Chanill Park, Janghyun Kim, <b>Minseong Kweon</b>, Jinsun Park</p>
           <p class="venue-full">IEEE Robotics and Automation Letters (RA-L), 2025</p>
@@ -210,7 +243,7 @@
 
       <article class="pub">
         <a class="pub-media" href="https://arxiv.org/abs/2511.22997" tabindex="-1" aria-hidden="true">
-          <img src="images/mrgs-teaser.webp" alt="" loading="lazy">
+          <img src="images/mrgs-teaser.webp" width="800" height="392" alt="" loading="lazy">
         </a>
         <div class="pub-body">
           <span class="venue venue-workshop">ICRA 2025 Workshop</span><span class="venue venue-award">🏆 Best Poster Award</span>
@@ -223,7 +256,7 @@
 
       <article class="pub">
         <a class="pub-media" href="https://mnseong.github.io/NoiseGS" tabindex="-1" aria-hidden="true">
-          <img src="images/noisegs.webp" alt="" loading="lazy">
+          <img src="images/noisegs.webp" width="800" height="358" alt="" loading="lazy">
         </a>
         <div class="pub-body">
           <span class="venue venue-conf">Eurographics 2025</span>
@@ -236,7 +269,7 @@
 
       <article class="pub">
         <a class="pub-media" href="https://openaccess.thecvf.com/content/ACCV2024/html/Kweon_ULTRON_Unifying_Local_Transformer_and_Convolution_for_Large-scale_Image_Retrieval_ACCV_2024_paper.html" tabindex="-1" aria-hidden="true">
-          <img src="images/ultron.webp" alt="" loading="lazy">
+          <img src="images/ultron.webp" width="800" height="448" alt="" loading="lazy">
         </a>
         <div class="pub-body">
           <span class="venue venue-conf">ACCV 2024</span>
@@ -252,7 +285,7 @@
     <section id="service">
       <h2>Academic Service</h2>
       <ul class="service">
-        <li><span class="service-role">Reviewer</span> – ICLR (2027), AAAI (2027, 2026), ACCV (2026)</li>
+        <li><span class="service-role">Reviewer</span> – RSS (2027), ICLR (2027), AAAI (2027, 2026), ACCV (2026)</li>
       </ul>
     </section>
   </main>
@@ -261,17 +294,18 @@
     <p>© 2026 Minseong Kweon · Last updated Sep 2026 · Originally based on <a href="https://jonbarron.info">Jon Barron's template</a></p>
   </footer>
 
+  <script src="js/photo3d.js"></script>
   <script>
     (function () {
       var root = document.documentElement;
 
-      // Theme toggle: flips relative to whatever is currently shown.
+      // Theme toggle: navy neon (default) <-> bright version of the same design.
       document.querySelector('.theme-toggle').addEventListener('click', function () {
-        var current = root.getAttribute('data-theme') ||
-          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        var next = current === 'dark' ? 'light' : 'dark';
-        root.setAttribute('data-theme', next);
-        try { localStorage.setItem('theme', next); } catch (e) {}
+        var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        if (next === 'light') root.setAttribute('data-theme', 'light');
+        else root.removeAttribute('data-theme');
+        document.querySelector('meta[name="theme-color"]').content = next === 'light' ? '#f4f7ff' : '#060a18';
+        try { localStorage.setItem('theme-pref', next); } catch (e) {}
       });
 
       // Teaser videos: don't autoplay for visitors who prefer reduced motion.

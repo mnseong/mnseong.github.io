@@ -12,13 +12,19 @@
  * person-free version of the photo, so what was behind the person is there when you turn).
  * Data: images/neurips2026-depth.json lists each layer's depth file (16-bit log depth + depth
  * step, gzip) and colour image.
- * Visitors who prefer reduced motion get the still photo only.
+ * Visitors who prefer reduced motion can still drag it in 3D, but it never moves on its own.
+ * Phones: one-finger drag turns it, two fingers zoom, double-tap recentres; the point map is drawn
+ * at half density there (points twice as big) unless zoomed in. If the browser drops the GPU
+ * context (iOS does this after app switches), the still photo comes back and the 3D view is
+ * rebuilt when the page is visible again.
  */
 (function () {
   'use strict';
 
   var card = document.querySelector('.photo-card');
-  if (!card || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!card) return;
+  var REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;   // no idle orbit
+  var LITE = matchMedia('(pointer: coarse)').matches;                   // phones / tablets
 
   // ------------------------------------------------------------------ camera state
   var DEG = Math.PI / 180;
@@ -37,6 +43,7 @@
   var lift = 0, liftGoal = 0;
   var view = null, raf = 0, last = 0, onScreen = true;
   var pointers = {}, dragging = false, px0 = 0, py0 = 0, pinch0 = 0, zoom0 = 1;
+  var tap = null, lastTap = null;                    // touch: double-tap recentres
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function atRest() {
@@ -102,6 +109,8 @@
     }
     dragging = true; liftGoal = 1;
     px0 = e.clientX; py0 = e.clientY;
+    tap = Object.keys(pointers).length === 1 && e.pointerType !== 'mouse' ?
+      { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 } : null;
     if (Object.keys(pointers).length === 2) { pinch0 = pinchDist(); zoom0 = goal.zoom; }
     card.classList.add('is-dragging');
     kick();
@@ -113,6 +122,7 @@
       if (pinch0 > 0) goal.zoom = clamp(zoom0 * pinchDist() / pinch0, MIN_ZOOM, MAX_ZOOM);
       return;
     }
+    if (tap) tap.moved += Math.abs(e.clientX - px0) + Math.abs(e.clientY - py0);
     goal.yaw -= (e.clientX - px0) * YAW_PER_PX;     // grab-and-turn: the person follows the hand
     goal.pitch += (e.clientY - py0) * PITCH_PER_PX;  // no limits: free orbit like a 3D viewer
     px0 = e.clientX; py0 = e.clientY;
@@ -122,22 +132,31 @@
     delete pointers[e.pointerId];
     var left = Object.keys(pointers);
     if (left.length === 1) { px0 = pointers[left[0]].x; py0 = pointers[left[0]].y; pinch0 = 0; }
-    if (left.length) return;
+    if (left.length) { tap = null; return; }
     dragging = false; liftGoal = 0;
     card.classList.remove('is-dragging');
+    if (tap && e.type === 'pointerup' && tap.moved < 10 && performance.now() - tap.t < 300) {
+      var now = performance.now();
+      if (lastTap && now - lastTap.t < 350 && Math.hypot(tap.x - lastTap.x, tap.y - lastTap.y) < 40) {
+        lastTap = null; recentre(); return;
+      }
+      lastTap = { x: tap.x, y: tap.y, t: now };
+    }
+    tap = null;
     kick();
   }
   card.addEventListener('pointerup', release);
   card.addEventListener('pointercancel', release);
   card.addEventListener('lostpointercapture', release);
-  card.addEventListener('dblclick', function () {
+  function recentre() {
     if (!view) return;
     // take the short way home around the circle
     cam.yaw = Math.atan2(Math.sin(cam.yaw), Math.cos(cam.yaw));
     cam.pitch = Math.atan2(Math.sin(cam.pitch), Math.cos(cam.pitch));
     goal.yaw = goal.pitch = 0; goal.zoom = 1;
     kick();
-  });
+  }
+  card.addEventListener('dblclick', recentre);
   card.addEventListener('wheel', function (e) {
     if (!view || !e.ctrlKey) return;                 // trackpad pinch / ctrl+scroll only
     e.preventDefault();
@@ -164,11 +183,11 @@
     'uniform int uWidth; uniform vec2 uLogZ; uniform float uLevels;',
     'uniform float uSrcF; uniform vec2 uSrcC;',
     'uniform mat3 uR; uniform vec3 uT; uniform float uDist; uniform float uFocal; uniform vec2 uPP;',
-    'uniform vec2 uViewport; uniform bool uFrontOnly;',
+    'uniform vec2 uViewport; uniform bool uFrontOnly; uniform int uStride; uniform int uCols;',
     'out vec3 vColor;',
     'void cull() { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); gl_PointSize = 0.0; }',
     'void main() {',
-    '  ivec2 px = ivec2(gl_VertexID % uWidth, gl_VertexID / uWidth);',
+    '  ivec2 px = ivec2(gl_VertexID % uCols, gl_VertexID / uCols) * uStride;',   // every uStride-th pixel
     '  uint q = texelFetch(uDepth, px, 0).r;',
     '  if (q == 0u) { cull(); return; }',                       // no point here
     '  float z = exp(uLogZ.x + (uLogZ.y - uLogZ.x) * float(q - 1u) / uLevels);',
@@ -187,7 +206,7 @@
     // (half the step: the neighbour covers the other half; capped so steep edges stay crisp)
     '  float front = z / uSrcF, along = 0.5 * texelFetch(uStep, px, 0).r * uStepMax * z * sqrt(max(1.0 - cosv * cosv, 0.0));',
     '  float size = 1.25 * uFocal * min(length(vec2(front, along)), 3.0 * front) / p.z;',
-    '  gl_PointSize = clamp(size, 1.0, 64.0);',
+    '  gl_PointSize = clamp(size * float(uStride), 1.0, 64.0);',                // sparser = bigger squares
     '  vColor = texelFetch(uColor, px, 0).rgb;',
     '}'
   ].join('\n');
@@ -246,7 +265,7 @@
     return img.decode().then(function () { return img; });
   }
 
-  function pointsView() {
+  function pointsView(onLost) {
     var metaUrl = card.dataset.depthMeta;
     var photo = card.querySelector('.photo-base');
     if (!metaUrl || !photo) return Promise.reject(new Error('no depth map'));
@@ -256,6 +275,7 @@
     var gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: true, stencil: false,
       powerPreference: 'high-performance' });
     if (!gl) return Promise.reject(new Error('no webgl2'));
+    canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (onLost) onLost(); });
 
     return fetch(metaUrl).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (meta) {
@@ -295,7 +315,7 @@
         var prog = compile(gl, VS, FS);
         var U = {};
         ['uDepth', 'uColor', 'uStep', 'uStepMax', 'uWidth', 'uLogZ', 'uLevels', 'uSrcF', 'uSrcC', 'uR', 'uT',
-         'uDist', 'uFocal', 'uPP', 'uViewport', 'uFrontOnly'].forEach(function (n) {
+         'uDist', 'uFocal', 'uPP', 'uViewport', 'uFrontOnly', 'uStride', 'uCols'].forEach(function (n) {
           U[n] = gl.getUniformLocation(prog, n);
         });
         var vao = gl.createVertexArray();               // no attributes: gl_VertexID indexes pixels
@@ -339,6 +359,10 @@
           gl.uniform2f(U.uPP, K[1], K[2]);
           gl.uniform2f(U.uViewport, CW, CH);
           gl.uniform1i(U.uFrontOnly, meta.frontOnly ? 1 : 0);
+          // phones: half density (a quarter of the points) unless zoomed in, to keep the orbit smooth
+          var stride = LITE && c.zoom <= 1.3 ? 2 : 1, cols = Math.ceil(W / stride), rows = Math.ceil(H / stride);
+          gl.uniform1i(U.uStride, stride);
+          gl.uniform1i(U.uCols, cols);
           gl.bindVertexArray(vao);
           layers.forEach(function (ly) {                  // z-buffer decides who is in front
             gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ly.depth);
@@ -347,7 +371,7 @@
             gl.uniform2fv(U.uLogZ, ly.L.logZ);
             gl.uniform1f(U.uLevels, ly.L.levels);
             gl.uniform1f(U.uStepMax, ly.L.stepMax || 0.05);
-            gl.drawArrays(gl.POINTS, 0, W * H);
+            gl.drawArrays(gl.POINTS, 0, cols * rows);
           });
           gl.bindVertexArray(null);
         }
@@ -357,6 +381,7 @@
         draw({ yaw: 0, pitch: 0, zoom: 1 });           // warm-up while still hidden
         return {
           render: function (c, rest) {
+            if (gl.isContextLost()) return;
             if (!rest) draw(c);
             card.classList.toggle('is-splat-live', !rest);
           }
@@ -370,25 +395,47 @@
     if (started) return;
     started = true;
     window.removeEventListener('pointerover', onIntent, true);
-    pointsView().then(function (v) {
+    pointsView(lost).then(function (v) {
       view = v;
       card.classList.add('is-3d');
-      orbit.on = true;                                 // turn gently on its own until grabbed
+      orbit.on = !REDUCE;                              // turn gently on its own until grabbed
       apply();
       kick();
     }, function (err) {
       if (window.console) console.warn('3D photo unavailable:', err && err.message);
     });
   }
+  // GPU context dropped: back to the still photo now, rebuild the 3D view once visible again
+  function lost() {
+    view = null; orbit.on = false; orbit.amp = 0; dragging = false; pointers = {}; tap = null;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    cam.yaw = cam.pitch = goal.yaw = goal.pitch = 0; cam.zoom = goal.zoom = 1; lift = liftGoal = 0;
+    card.classList.remove('is-3d', 'is-splat-live', 'is-dragging', 'is-turned');
+    card.style.transform = card.style.boxShadow = '';
+    var old = card.querySelector('.photo-splat');
+    if (old) old.remove();
+    started = false;
+    (function retry() {
+      if (document.hidden) {
+        document.addEventListener('visibilitychange', function f() {
+          document.removeEventListener('visibilitychange', f); retry();
+        });
+      } else setTimeout(load, 300);
+    })();
+  }
   function onIntent(e) { if (card.contains(e.target)) load(); }
   // Load once the page has settled (the data is ~1.8 MB), or right away if the visitor reaches
-  // for the photo. With data saver on, only load on that intent.
+  // for the photo. Don't wait on slow videos or fonts: start after 5 s at the latest. With data
+  // saver on, only load on that intent.
   window.addEventListener('pointerover', onIntent, true);
   var save = navigator.connection && navigator.connection.saveData;
   if (!save) {
-    window.addEventListener('load', function () {
-      var idle = window.requestIdleCallback || function (cb) { setTimeout(cb, 1200); };
-      idle(load, { timeout: 4000 });
-    });
+    var settle = function () {
+      var idle = window.requestIdleCallback || function (cb) { setTimeout(cb, 600); };
+      idle(load, { timeout: 2500 });
+    };
+    if (document.readyState === 'complete') settle();
+    else window.addEventListener('load', settle);
+    setTimeout(load, 5000);
   }
 })();

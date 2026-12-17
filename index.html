@@ -147,7 +147,7 @@
       <h2>Under Review</h2>
       <article class="pub">
         <a class="pub-media" href="https://mnseong.github.io/swimm3r.github.io/" tabindex="-1" aria-hidden="true">
-          <video width="720" height="442" autoplay muted loop playsinline preload="metadata"><source src="images/swimm3r-teaser.mp4" type="video/mp4"></video>
+          <video poster="images/swimm3r-poster.webp" width="720" height="442" autoplay muted loop playsinline preload="metadata"><source src="images/swimm3r-teaser.mp4" type="video/mp4"></video>
         </a>
         <div class="pub-body">
           <span class="venue venue-muted">Preprint</span>
@@ -181,7 +181,7 @@
 
       <article class="pub">
         <a class="pub-media" href="https://touch-jepa.github.io/" tabindex="-1" aria-hidden="true">
-          <video width="1920" height="1080" autoplay muted loop playsinline preload="metadata"><source src="images/touchjepa-teaser.mp4" type="video/mp4"></video>
+          <video poster="images/touchjepa-poster.webp" width="720" height="406" autoplay muted loop playsinline preload="metadata"><source src="images/touchjepa-teaser.mp4" type="video/mp4"></video>
         </a>
         <div class="pub-body">
           <span class="venue venue-conf">ICLR 2027</span>
@@ -194,7 +194,7 @@
 
       <article class="pub">
         <a class="pub-media" href="https://janghyun41.github.io/3D-GIFs/" tabindex="-1" aria-hidden="true">
-          <video width="640" height="400" autoplay muted loop playsinline preload="metadata"><source src="images/3dgifs-teaser.mp4" type="video/mp4"></video>
+          <video poster="images/3dgifs-poster.webp" width="640" height="400" autoplay muted loop playsinline preload="metadata"><source src="images/3dgifs-teaser.mp4" type="video/mp4"></video>
         </a>
         <div class="pub-body">
           <span class="venue venue-conf">AAAI 2027</span>
@@ -207,7 +207,7 @@
 
       <article class="pub">
         <a class="pub-media" href="https://darkvggt.github.io/" tabindex="-1" aria-hidden="true">
-          <video width="640" height="360" autoplay muted loop playsinline preload="metadata"><source src="images/darkvggt-teaser.mp4" type="video/mp4"></video>
+          <video poster="images/darkvggt-poster.webp" width="640" height="360" autoplay muted loop playsinline preload="metadata"><source src="images/darkvggt-teaser.mp4" type="video/mp4"></video>
         </a>
         <div class="pub-body">
           <span class="venue venue-conf">NeurIPS 2026</span>
@@ -220,7 +220,7 @@
 
       <article class="pub">
         <a class="pub-media" href="https://oceansplat.github.io" tabindex="-1" aria-hidden="true">
-          <video width="720" height="400" autoplay muted loop playsinline preload="metadata"><source src="images/oceansplat-teaser.mp4" type="video/mp4"></video>
+          <video poster="images/oceansplat-poster.webp" width="720" height="400" autoplay muted loop playsinline preload="metadata"><source src="images/oceansplat-teaser.mp4" type="video/mp4"></video>
         </a>
         <div class="pub-body">
           <span class="venue venue-conf">AAAI 2026</span>
@@ -311,12 +311,38 @@
         try { localStorage.setItem('theme-pref', next); } catch (e) {}
       });
 
-      // Teaser videos: don't autoplay for visitors who prefer reduced motion.
+      // Teaser videos. Each has a poster, so a thumbnail always shows even when a phone refuses to
+      // autoplay (iOS Low Power Mode, some in-app browsers). Play only what is on screen (phones
+      // decode few videos at once), and if autoplay was refused, start them on the first tap.
+      var vids = [].slice.call(document.querySelectorAll('.pub-media video'));
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.querySelectorAll('.pub-media video').forEach(function (v) {
-          v.removeAttribute('autoplay');
-          v.pause();
+        vids.forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
+      } else if (vids.length) {
+        var visible = new Set();
+        var play = function (v) {
+          v.muted = true;                             // muted inline playback is what autoplay allows
+          var p = v.play();
+          if (p && p.catch) p.catch(function () {});  // refused: the poster stays
+        };
+        vids.forEach(function (v) { v.muted = true; v.playsInline = true; });
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) { visible.add(e.target); play(e.target); }
+              else { visible.delete(e.target); e.target.pause(); }
+            });
+          }, { rootMargin: '150px 0px' });
+          vids.forEach(function (v) { io.observe(v); });
+        } else {
+          vids.forEach(function (v) { visible.add(v); });
+        }
+        var retry = function () {
+          visible.forEach(function (v) { if (v.paused) play(v); });
+        };
+        ['touchend', 'click', 'keydown'].forEach(function (t) {
+          document.addEventListener(t, retry, { passive: true });
         });
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) retry(); });
       }
     })();
   </script>
